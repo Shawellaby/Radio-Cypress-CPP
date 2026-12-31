@@ -89,9 +89,8 @@ struct App {
                 return;
             }
         }
-        wchar_t status[200];
-        swprintf(status, 200, L"%ls   gain x%.2f", audio.Status().c_str(), gain);
-        if (!renderer->Draw(*view, status)) renderer.reset();
+        if (!renderer->Draw(*view, audio.StationName(), audio.Status().c_str(), gain))
+            renderer.reset();
     }
 
     // Full screen is a borderless window covering the monitor the window is on.

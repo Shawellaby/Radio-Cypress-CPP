@@ -1,6 +1,7 @@
 #include "renderer.h"
 
 #include <algorithm>
+#include <cwchar>
 
 // CLSID of the Gaussian blur effect (MinGW libraries do not export it).
 static const GUID kGaussianBlur = {0x1feb6d69, 0x2fe6, 0x4ac9,
@@ -56,10 +57,10 @@ bool Renderer::Create(HWND hwnd) {
             DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 11.0f,
             L"en-us", &small_))) return false;
     small_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-    if (FAILED(dw->CreateTextFormat(L"Consolas", nullptr, DWRITE_FONT_WEIGHT_BOLD,
-            DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 26.0f,
-            L"en-us", &title_))) return false;
-    title_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+    if (FAILED(dw->CreateTextFormat(L"Consolas", nullptr, DWRITE_FONT_WEIGHT_NORMAL,
+            DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 27.5f,
+            L"en-us", &gain_))) return false;
+    gain_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
     d2d_ = d2d;
     blur_->SetValue(D2D1_GAUSSIANBLUR_PROP_STANDARD_DEVIATION, 5.0f);
     return CreateTargets();
@@ -74,14 +75,15 @@ bool Renderer::Resize() {
            CreateTargets();
 }
 
-bool Renderer::Draw(viz::Visualization& view, const wchar_t* status) {
+bool Renderer::Draw(viz::Visualization& view, const wchar_t* station,
+                    const wchar_t* details, double gain) {
     const D2D1_SIZE_F size = back_->GetSize();
-    // The app name has its own row and grows with the window, to stay the largest text.
-    const float scale = std::max(1.0f, size.width / 1500.0f);
-    const float header = 8 + 32 * scale;  // where the status line starts
+    // The header is laid out 2072 units wide and 75 high, and scales with the window.
+    const float scale = size.width / 2072.0f;
     const viz::Canvas canvas{dc_.Get(), d2d_.Get(), brush_.Get(), round_.Get(),
                              text_.Get(), small_.Get(),
-                             {20, header + 32, size.width - 20, size.height - 20}};
+                             // The bottom margin keeps views clear of the gain label.
+                             {20, 75 * scale + 8, size.width - 20, size.height - 44}};
     const bool room = canvas.area.right - canvas.area.left > 50 &&
                       canvas.area.bottom - canvas.area.top > 50;
     dc_->BeginDraw();
@@ -100,15 +102,19 @@ bool Renderer::Draw(viz::Visualization& view, const wchar_t* status) {
         dc_->DrawImage(trace_.Get());
         view.DrawForeground(canvas);
     }
-    canvas.Color(D2D1::ColorF(0x78FFA0));
-    dc_->SetTransform(D2D1::Matrix3x2F::Scale(scale, scale) *
-                      D2D1::Matrix3x2F::Translation(size.width / 2, 8));
-    canvas.Text(L"Regitz Radio", D2D1::RectF(-150, 0, 150, 32), title_.Get());
+    dc_->SetTransform(D2D1::Matrix3x2F::Scale(scale, scale));
+    const double seconds =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - start_).count();
+    details_.Draw(dc_.Get(), brush_.Get(), {18, 14, 440, 64}, details, seconds);
+    station_.Draw(dc_.Get(), brush_.Get(), {454, 14, 1618, 64}, station, seconds);
+    viewName_.Draw(dc_.Get(), brush_.Get(), {1632, 14, 2054, 64}, view.Name(), seconds);
     dc_->SetTransform(D2D1::Matrix3x2F::Identity());
-    canvas.Text(status, D2D1::RectF(20, header, size.width, header + 28), canvas.text);
-    text_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
-    canvas.Text(view.Name(), D2D1::RectF(20, header, size.width - 20, header + 28), canvas.text);
-    text_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+
+    wchar_t gainText[32];
+    swprintf(gainText, 32, L"gain x%.2f", gain);
+    canvas.Color(D2D1::ColorF(0x78FFA0, 0.45f));
+    canvas.Text(gainText, D2D1::RectF(size.width - 208, size.height - 40,
+                                      size.width - 8, size.height - 2), gain_.Get());
 
     const HRESULT hr = dc_->EndDraw();
     const HRESULT present = swap_->Present(1, 0);  // vsync

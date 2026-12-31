@@ -19,7 +19,10 @@ public:
     // 0 to 6; the worker thread notices the change and reconnects.
     void SelectStation(int station);
 
+    // Format and bitrate of the stream, or what is going wrong with it.
     std::wstring Status();
+
+    const wchar_t* StationName() const;
 
     // The `count` samples that were played most recently. Returns the sample rate.
     int Latest(std::vector<double>& out, int count);
@@ -41,8 +44,6 @@ private:
         const wchar_t* path;
         DWORD flags;
     };
-
-    const wchar_t* Name() const;
 
     bool Stop() const { return quit_ || station_ != active_; }
 

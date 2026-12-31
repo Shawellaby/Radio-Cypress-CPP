@@ -13,6 +13,7 @@ add_executable(OscilloscopeAudio WIN32
     src/visualizations/fireworks.cpp
     src/visualizations/needle_vu.cpp
     src/renderer/renderer.cpp
+    src/renderer/segment_display.cpp
     src/visualizations/bands.cpp
     src/visualizations/chladni.cpp
     src/visualizations/equalizer.cpp

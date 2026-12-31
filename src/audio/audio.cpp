@@ -75,11 +75,11 @@ int AudioStream::Snapshot(std::vector<double>& out, int count, int warm) {
     return hz_;
 }
 
-const wchar_t* AudioStream::Name() const {
-    static const wchar_t* const names[] = {L"80's Music", L"Cypress Radio", L"70's",
-        L"The Music - Dance, House and Techno. Live DJs", L"EtherealRadio",
-        L"MoveDaHouse", L"Pure Country"};
-    return names[active_];
+const wchar_t* AudioStream::StationName() const {
+    static const wchar_t* const names[] = {L"80's Music", L"Cypress Radio", L"70's Music",
+        L"The Music - Dance, House and Techno. Live DJs", L"Ethereal Radio",
+        L"Move Da House", L"Pure Country"};
+    return names[station_];
 }
 
 void AudioStream::SetStatus(const std::wstring& s) {
@@ -172,8 +172,7 @@ void AudioStream::Decode(HINTERNET req) {
                 hz = info.hz;
                 channels = info.channels;
                 if (!OpenOutput(hz, channels)) return SetStatus(L"No audio output");
-                SetStatus(std::wstring(Name()) + L"  " + std::to_wstring(hz) + L" Hz  " +
-                          std::to_wstring(info.bitrate_kbps) + L" kbps");
+                SetStatus(L"MP3  " + std::to_wstring(info.bitrate_kbps) + L" kbps");
             }
             Play(pcm, samples, channels);
         }
@@ -187,13 +186,19 @@ void AudioStream::DecodeAac(HINTERNET req) {
     unsigned char chunk[4096];
     int hz = 0, channels = 0;
     bool ok = true;
+    // ADTS frames do not state a bitrate, so take the one the server advertises.
+    std::wstring format = L"AAC";
+    wchar_t br[32]{};
+    DWORD size = sizeof(br);
+    if (WinHttpQueryHeaders(req, WINHTTP_QUERY_CUSTOM, L"icy-br", br, &size, nullptr) &&
+        _wtoi(br) > 0)
+        format += L"  " + std::to_wstring(_wtoi(br)) + L" kbps";
     auto sink = [&](const short* pcm, int samples, int rate, int ch) {
         if (rate != hz || ch != channels) {
             hz = rate;
             channels = ch;
             if (!OpenOutput(hz, channels)) { ok = false; return; }
-            SetStatus(std::wstring(Name()) + L"  AAC  " +
-                      std::to_wstring(hz) + L" Hz");
+            SetStatus(format);
         }
         if (ok) Play(pcm, samples, channels);
     };

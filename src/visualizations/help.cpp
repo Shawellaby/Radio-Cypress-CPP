@@ -13,9 +13,9 @@ void View::DrawForeground(const Canvas& c) {
         {L"K", L"Chladni sand"}, {L"N", L"Silk waves"}};
     static const Entry controls[] = {
         {L"STATIONS", nullptr},
-        {L"1", L"80's Music"}, {L"2", L"Cypress Radio"}, {L"3", L"70's"},
+        {L"1", L"80's Music"}, {L"2", L"Cypress Radio"}, {L"3", L"70's Music"},
         {L"4", L"The Music - Dance, House and Techno. Live DJs"},
-        {L"5", L"EtherealRadio"}, {L"6", L"MoveDaHouse"}, {L"7", L"Pure Country"},
+        {L"5", L"Ethereal Radio"}, {L"6", L"Move Da House"}, {L"7", L"Pure Country"},
         {L"CONTROLS", nullptr},
         {L"C", L"Band colors (O, L, S, K)"}, {L"Up/Down", L"Gain"},
         {L"Space", L"Pause visuals"}, {L"H", L"Show / hide help"},

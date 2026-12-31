@@ -74,7 +74,7 @@ void View::DrawBackground(const Canvas& c) {
 }
 
 void View::DrawForeground(const Canvas& c) {
-    if (color_) bands::DrawKey(c, c.area.left, c.area.top + 30, 0, 24);
+    if (color_) bands::DrawKey(c, c.area.left + 8, c.area.bottom - 28, 150, 0);
 }
 
 View::Square View::Fit(const D2D1_RECT_F& r) {

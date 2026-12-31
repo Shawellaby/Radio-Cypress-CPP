@@ -8,6 +8,9 @@
 #include <dwrite.h>
 #include <wrl/client.h>
 
+#include <chrono>
+
+#include "segment_display.h"
 #include "visualization.h"
 
 // ---------------- Direct2D rendering ----------------
@@ -18,7 +21,8 @@ public:
     bool Resize();
 
     // Returns false if the device was lost and must be recreated.
-    bool Draw(viz::Visualization& view, const wchar_t* status);
+    bool Draw(viz::Visualization& view, const wchar_t* station, const wchar_t* details,
+              double gain);
 
 private:
     bool CreateTargets();
@@ -31,5 +35,10 @@ private:
     Microsoft::WRL::ComPtr<ID2D1Effect> blur_;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> brush_;
     Microsoft::WRL::ComPtr<ID2D1StrokeStyle> round_;
-    Microsoft::WRL::ComPtr<IDWriteTextFormat> text_, small_, title_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> text_, small_, gain_;
+    SegmentDisplay details_{35, {0.25f, 0.55f, 1.0f, 1.0f}};
+    SegmentDisplay station_{110, {0.2f, 1.0f, 0.45f, 1.0f}};
+    SegmentDisplay viewName_{35, {1.0f, 0.22f, 0.16f, 1.0f}};
+    // Clock for the scrolling text; it keeps running while paused.
+    std::chrono::steady_clock::time_point start_ = std::chrono::steady_clock::now();
 };
