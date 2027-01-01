@@ -89,6 +89,9 @@ The app starts on station `1`. Presets are compiled into the application. To cha
 | `K` | Chladni Sand |
 | `N` | Silk Waves |
 
+<p align="center">
+  <img src="RepoAssets/MainUserInterface2.png" alt="Radio Cypress main user interface showing the Synthwave Terrain visualization" width="650">
+</p>
 ---
 
 ## Technologies Used
