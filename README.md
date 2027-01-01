@@ -9,6 +9,7 @@
 
 <p align="center">
   <img src="RepoAssets/MainUserInterface1.png" alt="Radio Cypress main user interface showing the oscilloscope visualization" width="650">
+   <img src="RepoAssets/MainUserInterface3.png" alt="Radio Cypress main user interface showing the oscilloscope visualization" width="900">
 </p>
 
 ---
