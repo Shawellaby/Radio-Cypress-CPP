@@ -8,8 +8,7 @@
 ![License](https://img.shields.io/badge/license-GPLv3-green)
 
 <p align="center">
-  <img src="RepoAssets/MainUserInterface1.png" alt="Radio Cypress main user interface showing the oscilloscope visualization" width="650">
-   <img src="RepoAssets/MainUserInterface3.png" alt="Radio Cypress main user interface showing the oscilloscope visualization" width="900">
+  <img src="RepoAssets/MainUserInterface1.png" alt="Radio Cypress main user interface showing the oscilloscope visualization" width="650">   
 </p>
 
 ---
@@ -38,7 +37,9 @@
 | Right display | Current visualization name |
 | Main area | The active visualization, or the help screen |
 | Bottom right | Current gain |
-
+<p align="center"> 
+   <img src="RepoAssets/MainUserInterface3.png" alt="Radio Cypress main user interface showing the oscilloscope visualization" width="900">
+</p>
 ---
 
 ## Station Presets
